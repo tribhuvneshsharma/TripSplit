@@ -32,7 +32,7 @@ Open the app and click **Launch Live Demo (Rajasthan Trip)** (or enter code **`R
   - **Karan** (`Member`) — active Days 1–6
   - **Neha** (`Member`, joined **Day 4 / 2026-12-08**) — automatically excluded from Day 1–3 Jaipur/Ajmer expenses unless an Admin explicitly overrides
 - **Expenses & Financial Rules Demonstrated**:
-  1. `Jaipur Heritage Haveli (3 Nights Fixed Booking)` — `₹9,000` locked upfront (`is_fixed_cost = true`) across the original 3 bookers
+  1. `Jaipur Heritage Hotel Booking` — `₹9,000` locked upfront (`is_upfront_fixed = true`) across the original 3 bookers
   2. `Jaipur Rooftop Dinner` — `₹2,400` paid by Riya (3 people)
   3. `Ajmer Stopover Chai & Kachori` — `₹900` paid by Karan (3 people)
   4. `Pushkar Scooter Rental (4 Riders)` — `₹1,200` paid by Karan (includes Neha from Day 4 onward)
@@ -64,7 +64,7 @@ Want to test destructive edits freely without colliding with the shared `RAJDEMO
 
 ### 4. Exact Integer Minor-Unit Financial Ledger & Multi-Currency Support
 - **Zero Floating-Point Drift**: Every monetary amount is stored and computed in integer minor units (e.g., paisa / cents for 2-decimal currencies, yen for JPY). Remaining minor units during equal division are distributed deterministically `+1` per index order (`sum(shares) === total_minor`) so the group balance always sums identically to `0`.
-- **Upfront / Fixed-Cost Locks**: Expenses flagged `is_fixed_cost = true` (like pre-booked hotel rooms) stay locked to their original cohort even when mid-trip joiners enter the trip.
+- **Upfront / Fixed-Cost Locks**: Expenses flagged `is_upfront_fixed = true` (like pre-booked hotel rooms) stay locked to their original cohort even when mid-trip joiners enter the trip.
 - **Multi-Currency Conversion**: Record receipts in `INR`, `USD`, `EUR`, `GBP`, `JPY`, `SGD`, `AED`, or `THB` with deterministic conversion into the trip base currency (`convertMinorDeterministic`) and preserved original currency metadata.
 
 ### 5. Analytics, Settlement Optimization & Reports
@@ -83,7 +83,7 @@ Want to test destructive edits freely without colliding with the shared `RAJDEMO
 ### Late Joiners & Early Leavers (`evaluateMemberEligibility`)
 Calendar dates (`YYYY-MM-DD`) are compared in location-agnostic UTC day keys rather than local timezone shifts. For same-day joins or exits (e.g. Neha joins on Day 4 morning and participates in Day 4 scooter rental), millisecond timestamp comparison (`expenseAt` vs. `joinedAt` / `leftAt`) breaks ties accurately:
 1. A member is eligible for an expense at `expenseDate` / `expenseAt` if `expenseDate >= joinedDate` (and `expenseAt >= joinedAt` when timestamps share the same day) AND (`leftDate == null` or `expenseDate <= leftDate`, with `expenseAt <= leftAt` on the exit day).
-2. Expenses marked `is_fixed_cost = true` restrict new members by default.
+2. Expenses marked `is_upfront_fixed = true` restrict new members by default.
 3. Assigning an expense to an ineligible member returns `403 ADMIN_OVERRIDE_REQUIRED` unless `adminOverride = true` is authorized by a **Trip Admin** and logged to `trip_activity`.
 
 ### Integer Minor-Unit Division & Exact Splits
@@ -109,7 +109,7 @@ Given raw expense-level IOUs (e.g., `A owes B ₹500`, `B owes C ₹500`, `C owe
 | 2 | **Early leaver must not pay subsequent expenses** | Setting `left_date` / `left_at` marks the member inactive for later dates while preserving historical ledger accuracy. |
 | 3 | **Circular debts & redundant chains (`A→B→C→A`)** | Netting + exact opposite-pair matching + zero-sum subset DP reduces multi-way IOUs to minimum transfers. |
 | 4 | **Uneven splits / floating-point drift (`₹100 / 3`)** | Pure integer minor-unit arithmetic (`parseMajorToMinor`) distributes remainders so net balance sum is always `0`. |
-| 5 | **Shared / upfront fixed-cost bookings** | `is_fixed_cost = true` isolates pre-booked items from later joiners unless explicitly edited by Admin. |
+| 5 | **Shared / upfront fixed-cost bookings** | `is_upfront_fixed = true` isolates pre-booked items from later joiners unless explicitly edited by Admin. |
 | 6 | **Simultaneous route editing conflicts** | Optimistic `expectedVersion` lock (`reorder_trip_stops` RPC) prevents overwriting another user's changes silently. |
 | 7 | **Non-admin unauthorized privileged actions** | Server-side PostgreSQL RPCs enforce `Only a Trip Admin` before mutating roles, overrides, deletions, or trip close/reopen. |
 | 8 | **Closed trip mutation attempts** | Closing a trip sets `status = 'closed'`; subsequent stop/expense edits return `409 TRIP_CLOSED` until an Admin reopens it. |
