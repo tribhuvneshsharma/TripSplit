@@ -16,15 +16,25 @@ export function InviteModal({ open, onClose, tripName, joinCode }: InviteModalPr
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedCode, setCopiedCode] = useState(false);
   const [qrSvg, setQrSvg] = useState<string>('');
+  const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [shareUrl, setShareUrl] = useState<string>(`/t/${joinCode}`);
 
   useEffect(() => {
     if (!open) return;
     const url = `${window.location.origin}/t/${joinCode}`;
     setShareUrl(url);
-    QRCode.toString(url, { type: 'svg', margin: 1, width: 180 })
-      .then((svg) => setQrSvg(svg))
-      .catch(() => setQrSvg(''));
+    Promise.all([
+      QRCode.toString(url, { type: 'svg', margin: 1, width: 180 }),
+      QRCode.toDataURL(url, { margin: 1, width: 180 }),
+    ])
+      .then(([svg, dataUrl]) => {
+        setQrSvg(svg);
+        setQrDataUrl(dataUrl);
+      })
+      .catch(() => {
+        setQrSvg('');
+        setQrDataUrl('');
+      });
   }, [open, joinCode]);
 
   const copyText = async (text: string, which: 'link' | 'code') => {
@@ -58,12 +68,16 @@ export function InviteModal({ open, onClose, tripName, joinCode }: InviteModalPr
     >
       <div className="space-y-5">
         <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface-muted)] p-4 flex flex-col items-center text-center gap-3">
-          {qrSvg ? (
-            <div
-              className="bg-white p-3 rounded-xl shadow-xs"
-              dangerouslySetInnerHTML={{ __html: qrSvg }}
-              aria-label={`QR code for ${tripName}`}
-            />
+          {qrDataUrl ? (
+            <div className="bg-white p-3 rounded-xl shadow-xs">
+              <img
+                src={qrDataUrl}
+                alt={`Invite QR code for ${tripName}`}
+                width={180}
+                height={180}
+                className="block rounded-lg"
+              />
+            </div>
           ) : (
             <div className="w-40 h-40 rounded-xl bg-[var(--surface)] flex items-center justify-center">
               <QrCode className="w-10 h-10 text-[var(--fg-muted)]" />

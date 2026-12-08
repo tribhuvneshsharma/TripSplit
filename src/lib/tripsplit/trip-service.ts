@@ -1,3 +1,4 @@
+import { randomInt } from 'node:crypto';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { lookupKnownCoordinates, geocodePlaceServer } from './geo';
 import { buildAndValidateSplits } from './split-engine';
@@ -162,7 +163,7 @@ export async function generateUniqueJoinCode(prefix = 'TRP'): Promise<string> {
   const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let suffix = '';
   for (let i = 0; i < 4; i++) {
-    suffix += alphabet[Math.floor(Math.random() * alphabet.length)];
+    suffix += alphabet[randomInt(0, alphabet.length)];
   }
   return `${prefix}${suffix}`;
 }

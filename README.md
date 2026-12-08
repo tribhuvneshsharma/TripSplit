@@ -6,6 +6,21 @@
 
 ---
 
+## Chosen Vertical & Persona
+
+- **Challenge Vertical**: **Collaborative Group Travel & Smart Expense Settlement** (*TripSplit* problem statement).
+- **Target Persona**: Group travelers and organizers coordinating multi-city trips where collaborators join mid-trip, depart early, book shared fixed costs upfront, switch transport modes per leg, and need instant, zero-friction financial settlement without spreadsheet drift or chat clutter.
+
+---
+
+## How the Solution Works
+
+1. **Plan & Collaborate in Real Time**: A Trip Admin creates a trip (`/`) or shares an invite link/QR (`/t/<CODE>`). Collaborators join dynamically with recorded arrival dates/timestamps and edit shared multi-stop routes backed by Supabase Realtime (`postgres_changes` + Presence) and optimistic locking (`expectedVersion`).
+2. **Track Shared, Fixed & Foreign-Currency Expenses**: Members log expenses with category tags, upfront fixed-cost flags, equal or exact custom splits, and 8-currency FX conversion. A deterministic context-aware engine checks membership active windows (`joined_date`, `joined_at`, `left_date`, `left_at`) before saving splits in integer minor units.
+3. **Settle with Minimal Transfers & AI Stop Tips**: At any point (`Point in trip` live scrubber) or upon closing the trip (`status = 'closed'`), TripSplit aggregates net balances, eliminates circular debts (`A → B → C → A`), visualizes insights, and exports CSV/Print/Chat summaries—while the optional Gemini AI Stop Concierge supplies non-financial destination recommendations per stop.
+
+---
+
 ## Visual Walkthrough
 
 | Landing & Pre-Filled Demo Card | Overview, Running Balances & Live Sync |
@@ -94,7 +109,7 @@ Beyond the Section 4 core specification, every feature below is live on the depl
 
 ---
 
-## Core Algorithms & Edge Cases Solved
+## Core Algorithms, Approach & Logic
 
 ### Late Joiners & Early Leavers (`evaluateMemberEligibility`)
 Calendar dates (`YYYY-MM-DD`) are compared in location-agnostic UTC day keys rather than local timezone shifts. For same-day joins or exits (e.g. Neha joins on Day 4 morning and participates in Day 4 scooter rental), millisecond timestamp comparison (`expenseAt` vs. `joinedAt` / `leftAt`) breaks ties accurately:
@@ -130,6 +145,16 @@ Given raw expense-level IOUs (e.g., `A owes B ₹500`, `B owes C ₹500`, `C owe
 | 7 | **Non-admin unauthorized privileged actions** | Server-side PostgreSQL RPCs enforce `Only a Trip Admin` before mutating roles, overrides, deletions, or trip close/reopen. |
 | 8 | **Closed trip mutation attempts** | Closing a trip sets `status = 'closed'`; subsequent stop/expense edits return `409 TRIP_CLOSED` until an Admin reopens it. |
 | 9 | **Live balance vs. end-of-trip settlement** | Users see live running net balances (plus date-slice filter) while final settlement & payment tracking unlock cleanly on Settlement view / Trip Close. |
+
+---
+
+## Assumptions Made
+
+- **Lightweight Passwordless Collaboration Model**: Trips are scoped by randomly generated unique alphanumeric join codes (`crypto.randomInt`) and member profiles persisted locally (`localStorage`) so collaborators and hackathon evaluators can test multi-user workflows immediately without creating OAuth accounts; privileged operations (`admin` role changes, temporal overrides, trip close/reopen, deleting others' records) remain enforced server-side inside PostgreSQL `SECURITY DEFINER` RPCs.
+- **Deterministic FX Reference Rates**: Multi-currency expense recording pre-fills editable reference exchange rates (`currency.ts`), locking the exact rate chosen at entry time on the expense record (`fx_rate`, `original_amount_minor`) so retrospective settlement calculations never fluctuate after a trip ends.
+- **Location-Agnostic Date & UTC Timestamp Normalization**: Calendar travel/expense dates (`YYYY-MM-DD`) are compared independently of browser timezones (`date-utils.ts`), while same-day join/exit ties and audit timestamps render deterministically in UTC (`HH:MM UTC`) so collaborators across timezones see consistent eligibility and zero hydration skew.
+- **Single-Currency Trip Ledger**: All group net balances, analytics, and simplified transfers for a given trip reconcile in the trip's chosen `base_currency` integer minor units (`0` net ledger balance invariant).
+- **Strict Separation Between AI Concierge & Ledger Math**: External Gemini calls (`ai-guide.ts`) only generate read-only place/food/travel tips with strict per-model timeouts (`9s`) and curated offline fallbacks—financial splitting and debt simplification execute strictly in tested deterministic TypeScript & PostgreSQL code.
 
 ---
 

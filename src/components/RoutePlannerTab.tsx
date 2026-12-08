@@ -263,15 +263,21 @@ export function RoutePlannerTab({
                       </button>
                     )}
 
-                    <div
-                      onClick={() => setSelectedStopId(stop.id)}
-                      className="cursor-pointer space-y-1.5"
-                    >
+                    <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-[var(--fg)] text-[var(--bg)] text-xs font-bold">
                           {idx + 1}
                         </span>
-                        <h3 className="text-base font-bold text-[var(--fg)]">{stop.name}</h3>
+                        <h3 className="text-base font-bold text-[var(--fg)]">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedStopId(stop.id)}
+                            aria-pressed={selectedStopId === stop.id}
+                            className="text-left hover:text-[var(--accent)] transition focus-visible:underline"
+                          >
+                            {stop.name}
+                          </button>
+                        </h3>
                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-full ${badgeColor}`}>
                           {badgeLabel}
                         </span>
