@@ -170,6 +170,12 @@ function buildCuratedFallback(
   };
 }
 
+const GEMINI_FALLBACK_MODELS = [
+  'gemini-3.5-flash-lite',
+  'gemini-3.1-flash-lite',
+  'gemini-4-hydrogen',
+] as const;
+
 export async function generateStopAiGuide(params: {
   stopName: string;
   prevStopName?: string | null;
@@ -187,49 +193,60 @@ export async function generateStopAiGuide(params: {
     );
   }
 
-  try {
-    const client = new GoogleGenAI({ apiKey });
-    const prompt = [
-      `You are a concise, practical group travel concierge for the trip "${params.tripName}".`,
-      `Provide travel suggestions for stop: "${params.stopName}".`,
-      params.prevStopName
-        ? `Previous stop: "${params.prevStopName}" via travel mode: "${params.modeFromPrev ?? 'car'}"${params.estimatedTravelLabel ? ` (haversine estimate ${params.estimatedTravelLabel})` : ''}.`
-        : 'This is the starting origin stop.',
-      'Return strictly structured JSON with:',
-      '- estimatedTravelFromPrev: realistic travel duration and practical transfer tip',
-      '- bestTimeToVisit: concise timing guidance',
-      '- placesToVisit: 3 standout places (name + 1-line highlight)',
-      '- localFood: 3 must-try local dishes/spots (dish + 1-line note)',
-      '- budgetTip: practical group logistics tip (do NOT perform any money calculations).',
-    ].join('\n');
+  const client = new GoogleGenAI({ apiKey });
+  const prompt = [
+    `You are a concise, practical group travel concierge for the trip "${params.tripName}".`,
+    `Provide travel suggestions for stop: "${params.stopName}".`,
+    params.prevStopName
+      ? `Previous stop: "${params.prevStopName}" via travel mode: "${params.modeFromPrev ?? 'car'}"${params.estimatedTravelLabel ? ` (haversine estimate ${params.estimatedTravelLabel})` : ''}.`
+      : 'This is the starting origin stop.',
+    'Return strictly structured JSON with:',
+    '- estimatedTravelFromPrev: realistic travel duration and practical transfer tip',
+    '- bestTimeToVisit: concise timing guidance',
+    '- placesToVisit: 3 standout places (name + 1-line highlight)',
+    '- localFood: 3 must-try local dishes/spots (dish + 1-line note)',
+    '- budgetTip: practical group logistics tip (do NOT perform any money calculations).',
+  ].join('\n');
 
-    const interaction = await client.interactions.create({
-      model: 'gemini-4-hydrogen',
-      input: prompt,
-      response_format: {
-        type: 'text',
-        mime_type: 'application/json',
-        schema: aiGuideJsonSchema,
-      },
-    });
+  for (const model of GEMINI_FALLBACK_MODELS) {
+    try {
+      const interaction = await client.interactions.create(
+        {
+          model,
+          store: false,
+          input: prompt,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: aiGuideJsonSchema,
+          },
+        },
+        {
+          timeout_ms: 9000,
+          retries: { strategy: 'none' },
+        }
+      );
 
-    const rawText = interaction.output_text;
-    if (!rawText) {
-      throw new Error('Empty output_text from Gemini');
+      const rawText = interaction.output_text;
+      if (!rawText) {
+        continue;
+      }
+
+      const parsed = aiGuideZodSchema.parse(JSON.parse(rawText));
+      return {
+        ...parsed,
+        source: 'gemini',
+        generatedAt: new Date().toISOString(),
+      };
+    } catch {
+      // Try next fast-tier model before falling back to curated city guide
     }
-
-    const parsed = aiGuideZodSchema.parse(JSON.parse(rawText));
-    return {
-      ...parsed,
-      source: 'gemini',
-      generatedAt: new Date().toISOString(),
-    };
-  } catch {
-    return buildCuratedFallback(
-      params.stopName,
-      params.prevStopName,
-      params.modeFromPrev,
-      params.estimatedTravelLabel
-    );
   }
+
+  return buildCuratedFallback(
+    params.stopName,
+    params.prevStopName,
+    params.modeFromPrev,
+    params.estimatedTravelLabel
+  );
 }

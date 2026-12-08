@@ -51,7 +51,7 @@ Want to test destructive edits freely without colliding with the shared `RAJDEMO
 - **Per-Leg Travel Modes**: Choose **Cab**, **Bus**, **Train**, **Flight**, **Bike**, or **Walk** independently for every leg, rendered with distinct leg colors on the **Leaflet** OpenStreetMap canvas.
 - **Instant & Accessible Reordering**: Drag-and-drop via handle or keyboard-accessible **Move Up / Move Down** controls automatically recompute stop order indices and optimistic route versions.
 - **Distance & Travel Time Estimates**: Built-in coordinate directory for 40+ Indian and global hubs plus server-side OpenStreetMap **Nominatim** geocoding (`geocodePlaceServer`) and Haversine distance/duration estimation.
-- **Optional Gemini AI Stop Concierge**: Per-stop *Places to Visit*, *Must-Try Local Food*, *Best Time to Visit*, and *Travel Time Note* via `@google/genai` (`interactions.create` with `gemini-4-hydrogen` and strict JSON schema + Zod validation). Strictly scoped to travel guidance — **never touches financial arithmetic** — and falls back gracefully to curated local guides when `GEMINI_API_KEY` is omitted or quota-limited.
+- **Optional Gemini AI Stop Concierge**: Per-stop *Places to Visit*, *Must-Try Local Food*, *Best Time to Visit*, and *Travel Time Note* via `@google/genai` (`interactions.create` with resilient model cascade `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-4-hydrogen` and strict JSON schema + Zod validation). Strictly scoped to travel guidance — **never touches financial arithmetic** — and falls back gracefully to curated local guides when `GEMINI_API_KEY` is omitted or quota-limited.
 
 ### 2. Real-Time Collaboration & Optimistic Concurrency Control
 - **Supabase Realtime Sync**: Subscribes to `postgres_changes` across trips, members, stops, expenses, splits, settlements, and the activity log, paired with Realtime Presence (`1 online`, `2 online`, etc.).
@@ -123,7 +123,7 @@ Given raw expense-level IOUs (e.g., `A owes B ₹500`, `B owes C ₹500`, `C owe
 - **Styling & UI**: Tailwind CSS v4 + custom accessible HTML patterns (`<dialog closedby="any">`, `:user-invalid` with `AriaFormSync`, `@container`-responsive ledger table, single-row underline tabs)
 - **Database & Realtime**: Supabase (PostgreSQL + atomic `SECURITY DEFINER` RPCs + Realtime Broadcast/Presence + Row Level Security)
 - **Mapping & Geocoding**: Leaflet + OpenStreetMap tiles + Nominatim server geocoding
-- **Optional AI**: `@google/genai` (`interactions.create` with `gemini-4-hydrogen`)
+- **Optional AI**: `@google/genai` (`interactions.create` with `gemini-3.5-flash-lite` / `gemini-3.1-flash-lite` / `gemini-4-hydrogen`)
 - **Validation & Testing**: `zod`, `vitest`, `playwright-core`
 
 ```text
@@ -196,4 +196,4 @@ Per hackathon transparency guidelines, all external libraries, APIs, and service
 - **Dev & Test Tooling**: `typescript`, `vitest`, `playwright-core`, `modern-web-guidance`
 - **Maps & Geocoding**: OpenStreetMap tiles & Nominatim Geocoding API
 - **Database & Realtime Infrastructure**: Supabase PostgreSQL & Realtime Channels
-- **AI Guidance**: Google Gemini API (`gemini-4-hydrogen`, optional via `GEMINI_API_KEY`, server-side only for non-financial stop recommendations)
+- **AI Guidance**: Google Gemini API (`gemini-3.5-flash-lite` / `gemini-3.1-flash-lite` / `gemini-4-hydrogen`, optional via `GEMINI_API_KEY`, server-side only for non-financial stop recommendations)
