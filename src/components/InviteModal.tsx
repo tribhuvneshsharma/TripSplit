@@ -1,6 +1,6 @@
 'use client';
 
-import { Check, Copy, Link2, QrCode } from 'lucide-react';
+import { Check, Copy, Download, Link2, QrCode } from 'lucide-react';
 import QRCode from 'qrcode';
 import { useEffect, useState } from 'react';
 import { ModalDialog } from './ModalDialog';
@@ -38,6 +38,17 @@ export function InviteModal({ open, onClose, tripName, joinCode }: InviteModalPr
     }
   };
 
+  const handleDownloadQr = () => {
+    if (!qrSvg) return;
+    const blob = new Blob([qrSvg], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `tripsplit-${joinCode.toLowerCase()}-qr.svg`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <ModalDialog
       open={open}
@@ -61,6 +72,16 @@ export function InviteModal({ open, onClose, tripName, joinCode }: InviteModalPr
           <p className="text-xs text-[var(--fg-muted)]">
             Scan on a friend’s phone to open the live collaborative trip immediately.
           </p>
+          {qrSvg && (
+            <button
+              type="button"
+              onClick={handleDownloadQr}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--surface)] text-xs font-semibold text-[var(--fg)] hover:border-[var(--accent)] transition"
+            >
+              <Download className="w-3.5 h-3.5" />
+              Download QR (.svg)
+            </button>
+          )}
         </div>
 
         <div className="space-y-3">

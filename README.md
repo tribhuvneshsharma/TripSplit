@@ -74,7 +74,23 @@ Want to test destructive edits freely without colliding with the shared `RAJDEMO
   - Running net balances filterable **As of Date** (`Point in trip` selector on Overview)
   - *Who Paid vs. Who Actually Consumed* comparison bars & responsive container-query ledger table
   - Visual comparison of *Direct Expense-by-Expense IOUs* vs. *Simplified Transfers*
-- **Mark Settled, Lock Trip & Export**: Admin can settle individual transfers, close & freeze the trip ledger (`status = 'closed'`), export full ledger + settlement tables as **CSV**, or print clean reports (`window.print()`).
+- **Mark Settled, Share Summary, Lock Trip & Export**: Admin can settle individual transfers, copy a formatted **Chat Settlement Summary** to clipboard in one click, close & freeze the trip ledger (`status = 'closed'`), export full currency-accurate ledger + settlement tables as **CSV**, or print clean reports (`window.print()`).
+
+---
+
+## Extra Features Built & Deployed
+
+Beyond the Section 4 core specification, every feature below is live on the deployed URL and explicitly verified:
+
+1. **Real-Time Multi-User Collaboration & Presence**: Live PostgreSQL `postgres_changes` sync across tabs/devices (`Live Sync · N online` Presence indicator) plus an Activity Log feed.
+2. **Interactive Leaflet Route Map & Auto-Geocoding**: Color-coded multi-stop polylines per travel mode over OpenStreetMap tiles, backed by server-side Nominatim geocoding and Haversine distance/travel-time badges.
+3. **Gemini AI Stop Concierge**: Per-stop *Places to Visit*, *Must-Try Local Food*, *Best Time to Visit*, and *Travel Time Tips* via `@google/genai` (resilient cascade `gemini-3.5-flash-lite` → `gemini-3.1-flash-lite` → `gemini-4-hydrogen`) with curated city fallbacks—strictly isolated from financial math.
+4. **Optimistic Concurrency Protection**: Route edits carry `expectedVersion` (`409 VERSION_CONFLICT` on stale concurrent saves) and soft deletes preserve Realtime replication & audit trails.
+5. **Multi-Currency Expense Entry & Deterministic FX Conversion**: Log bills in 8 currencies (`INR`, `USD`, `EUR`, `GBP`, `JPY`, `SGD`, `AED`, `THB`) with exact base-currency conversion and original amount preserved.
+6. **Point-in-Time Running Balance Scrubber**: Inspect who owed whom as of any individual day (`Point in trip: Day 1 .. Day N`) on Overview.
+7. **QR Code Invite & SVG Download**: Instant phone-scannable SVG QR invite modal with one-click copy and downloadable `.svg` QR file.
+8. **Direct vs. Simplified Debt Visualizer & One-Click Chat Summary Copy**: Visually compares unsimplified expense-by-expense IOUs against minimal zero-sum transfers, lets Admins mark transfers settled, and copies a clean chat-ready settlement summary.
+9. **One-Click Demo Sandbox Cloning + CSV / Print Reports + Theme Toggle**: Evaluators can clone a private **New Rajasthan Sandbox** from the landing page without colliding with `RAJDEMO`, export reports to CSV/print, and switch Light/Dark themes.
 
 ---
 

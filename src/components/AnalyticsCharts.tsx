@@ -2,8 +2,10 @@
 
 import {
   ArrowRight,
+  Check,
   CheckCircle2,
   Circle,
+  Copy,
   Download,
   Lock,
   Printer,
@@ -12,7 +14,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { useState } from 'react';
-import { formatMinor } from '@/lib/tripsplit/currency';
+import { formatMinor, minorToInputString } from '@/lib/tripsplit/currency';
 import type { TripAnalytics } from '@/lib/tripsplit/split-engine';
 import type { Expense, ExpenseSplit, Trip, TripMember } from '@/lib/tripsplit/types';
 import { CATEGORY_META, CategoryGlyph } from './TravelModeIcon';
@@ -47,6 +49,7 @@ export function AnalyticsCharts({
 }: AnalyticsChartsProps) {
   const [hoveredCategory, setHoveredCategory] = useState<string | null>(null);
   const [togglingKey, setTogglingKey] = useState<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
 
   const memberMap = new Map(members.map((m) => [m.id, m]));
   const isClosed = trip.status === 'closed';
@@ -79,7 +82,10 @@ export function AnalyticsCharts({
     for (const exp of expenses) {
       const payer = memberMap.get(exp.paid_by_member_id)?.name ?? 'Unknown';
       const detail = (splitsByExp.get(exp.id) ?? [])
-        .map((s) => `${memberMap.get(s.member_id)?.name ?? '?'}:${(s.share_minor / 100).toFixed(2)}`)
+        .map(
+          (s) =>
+            `${memberMap.get(s.member_id)?.name ?? '?'}:${minorToInputString(s.share_minor, trip.base_currency)}`
+        )
         .join(' | ');
       lines.push(
         [
@@ -88,7 +94,7 @@ export function AnalyticsCharts({
           `"${exp.title.replace(/"/g, '""')}"`,
           exp.category,
           `"${payer}"`,
-          (exp.amount_minor / 100).toFixed(2),
+          minorToInputString(exp.amount_minor, trip.base_currency),
           trip.base_currency,
           `"${detail}"`,
         ].join(',')
@@ -105,7 +111,7 @@ export function AnalyticsCharts({
           `"${from}"`,
           `"${to}"`,
           '',
-          (tr.amountMinor / 100).toFixed(2),
+          minorToInputString(tr.amountMinor, trip.base_currency),
           trip.base_currency,
           tr.isSettled ? 'Settled' : 'Pending',
         ].join(',')
@@ -119,6 +125,30 @@ export function AnalyticsCharts({
     a.download = `${trip.join_code.toLowerCase()}-tripsplit-report.csv`;
     a.click();
     URL.revokeObjectURL(url);
+  };
+
+  const handleCopySummary = async () => {
+    const paymentLines =
+      analytics.simplifiedTransfers.length === 0
+        ? ['All group balances are settled (0 transfers needed).']
+        : analytics.simplifiedTransfers.map((tr) => {
+            const from = memberMap.get(tr.fromMemberId)?.name ?? 'Member';
+            const to = memberMap.get(tr.toMemberId)?.name ?? 'Member';
+            const status = tr.isSettled ? 'Settled' : 'Pending';
+            return `- ${from} -> ${to}: ${formatMinor(tr.amountMinor, trip.base_currency)} (${status})`;
+          });
+
+    const summary = [
+      `TripSplit Settlement: ${trip.name} (${trip.join_code})`,
+      `Route: ${trip.origin} -> ${trip.destination} (${trip.start_date} to ${trip.end_date})`,
+      `Total Spend: ${formatMinor(analytics.totalSpendMinor, trip.base_currency)} | Avg/Person: ${formatMinor(analytics.perPersonAverageMinor, trip.base_currency)}`,
+      `Minimized Transfers (${analytics.simplifiedEdgeCount}, down from ${analytics.unsimplifiedEdgeCount} direct IOUs):`,
+      ...paymentLines,
+    ].join('\n');
+
+    await navigator.clipboard?.writeText(summary);
+    setCopiedSummary(true);
+    setTimeout(() => setCopiedSummary(false), 2000);
   };
 
   return (
@@ -163,6 +193,14 @@ export function AnalyticsCharts({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 no-print shrink-0">
+          <button
+            type="button"
+            onClick={handleCopySummary}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--surface)] text-sm font-medium hover:border-[var(--border-strong)] transition"
+          >
+            {copiedSummary ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+            {copiedSummary ? 'Copied!' : 'Copy Summary'}
+          </button>
           <button
             type="button"
             onClick={handleExportCsv}
