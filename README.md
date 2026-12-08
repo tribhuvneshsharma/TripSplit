@@ -2,7 +2,7 @@
 
 **TripSplit** eliminates spreadsheet chaos when planning multi-city group trips and splitting shared expenses. Plan dynamic multi-stop itineraries, invite friends via code or QR link, log shared or partial expenses with mid-trip joiners and early leavers, and settle balances with mathematically minimal transfers — backed by real-time PostgreSQL sync and an exact integer minor-unit ledger.
 
-> Built for the **GDG IIT Patna × Hack2Skill PromptWars Hackathon** · [GitHub Repository](https://github.com/tribhuvneshsharma/TripSplit) · [Live Demo (Rajasthan Loop)](#quick-demo-scenario)
+> Built for the **GDG IIT Patna × Hack2Skill PromptWars Hackathon** · **Live App**: [https://tripsplit-coral.vercel.app](https://tripsplit-coral.vercel.app) · [Direct Demo (`RAJDEMO`)](https://tripsplit-coral.vercel.app/t/RAJDEMO) · [GitHub Repository](https://github.com/tribhuvneshsharma/TripSplit)
 
 ---
 
