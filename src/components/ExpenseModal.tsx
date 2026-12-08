@@ -69,9 +69,13 @@ export function ExpenseModal({
   onSave,
 }: ExpenseModalProps) {
   const isAdmin = actorMember.role === 'admin';
-  const todayIso = todayLocalIso();
+  const [todayIso, setTodayIso] = useState(trip.start_date);
   const defaultDate =
     todayIso >= trip.start_date && todayIso <= trip.end_date ? todayIso : trip.start_date;
+
+  useEffect(() => {
+    setTodayIso(todayLocalIso());
+  }, []);
 
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');

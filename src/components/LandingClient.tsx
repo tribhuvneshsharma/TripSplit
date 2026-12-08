@@ -15,7 +15,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { SUPPORTED_CURRENCIES } from '@/lib/tripsplit/currency';
 import { addDaysLocalIso, todayLocalIso } from '@/lib/tripsplit/date-utils';
 import type { TravelMode } from '@/lib/tripsplit/types';
@@ -33,14 +33,18 @@ export function LandingClient() {
   const [joining, setJoining] = useState(false);
 
   // Create Trip Form
-  const today = todayLocalIso();
-  const nextWeek = addDaysLocalIso(today, 5);
   const [tripName, setTripName] = useState('');
   const [adminName, setAdminName] = useState('');
   const [origin, setOrigin] = useState('');
   const [destination, setDestination] = useState('');
-  const [startDate, setStartDate] = useState(today);
-  const [endDate, setEndDate] = useState(nextWeek);
+  const [startDate, setStartDate] = useState('');
+  const [endDate, setEndDate] = useState('');
+
+  useEffect(() => {
+    const t = todayLocalIso();
+    setStartDate(t);
+    setEndDate(addDaysLocalIso(t, 5));
+  }, []);
   const [baseCurrency, setBaseCurrency] = useState('INR');
   const [initialMode, setInitialMode] = useState<TravelMode>('train');
   const [extraStops, setExtraStops] = useState<{ name: string; modeToNext: TravelMode }[]>([]);

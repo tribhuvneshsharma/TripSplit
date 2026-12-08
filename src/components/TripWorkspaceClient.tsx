@@ -23,6 +23,7 @@ import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { getBrowserSupabaseClient } from '@/lib/supabase/client';
 import { formatMinor } from '@/lib/tripsplit/currency';
+import { formatUtcTime } from '@/lib/tripsplit/date-utils';
 import { computeTripAnalytics } from '@/lib/tripsplit/split-engine';
 import type {
   Expense,
@@ -1017,10 +1018,7 @@ export function TripWorkspaceClient({
                       >
                         <span className="text-[var(--fg)]">{act.summary}</span>
                         <span className="text-[10px] font-mono-num text-[var(--fg-muted)] shrink-0">
-                          {new Date(act.created_at).toLocaleTimeString([], {
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
+                          {formatUtcTime(act.created_at)}
                         </span>
                       </li>
                     ))

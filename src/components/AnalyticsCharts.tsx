@@ -15,6 +15,7 @@ import {
 } from 'lucide-react';
 import { useState } from 'react';
 import { formatMinor, minorToInputString } from '@/lib/tripsplit/currency';
+import { formatUtcDateTime } from '@/lib/tripsplit/date-utils';
 import type { TripAnalytics } from '@/lib/tripsplit/split-engine';
 import type { Expense, ExpenseSplit, Trip, TripMember } from '@/lib/tripsplit/types';
 import { CATEGORY_META, CategoryGlyph } from './TravelModeIcon';
@@ -186,7 +187,7 @@ export function AnalyticsCharts({
             </div>
             <p className="text-sm text-[var(--fg-muted)] mt-1">
               {isClosed
-                ? `Finalized ${trip.closed_at ? new Date(trip.closed_at).toLocaleString() : ''}. Expenses and route are locked; balances sum strictly to ${formatMinor(analytics.invariantCheckSum, trip.base_currency)}.`
+                ? `Finalized ${trip.closed_at ? formatUtcDateTime(trip.closed_at) : ''}. Expenses and route are locked; balances sum strictly to ${formatMinor(analytics.invariantCheckSum, trip.base_currency)}.`
                 : 'Close the trip once all stops and expenses are logged to generate the locked end-of-trip settlement report.'}
             </p>
           </div>

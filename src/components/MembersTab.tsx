@@ -8,8 +8,8 @@ import {
   UserMinus,
   UserPlus,
 } from 'lucide-react';
-import { useState } from 'react';
-import { todayLocalIso } from '@/lib/tripsplit/date-utils';
+import { useEffect, useState } from 'react';
+import { formatUtcTime, todayLocalIso } from '@/lib/tripsplit/date-utils';
 import type { MemberRole, MemberStatus, Trip, TripMember } from '@/lib/tripsplit/types';
 import { ModalDialog } from './ModalDialog';
 
@@ -43,10 +43,14 @@ export function MembersTab({
   onUpdateMember,
 }: MembersTabProps) {
   const [joinName, setJoinName] = useState('');
-  const localToday = todayLocalIso();
-  const [joinDate, setJoinDate] = useState(
-    localToday >= trip.start_date && localToday <= trip.end_date ? localToday : trip.start_date
-  );
+  const [joinDate, setJoinDate] = useState(trip.start_date);
+
+  useEffect(() => {
+    const localToday = todayLocalIso();
+    setJoinDate(
+      localToday >= trip.start_date && localToday <= trip.end_date ? localToday : trip.start_date
+    );
+  }, [trip.start_date, trip.end_date]);
   const [joining, setJoining] = useState(false);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [timelineTarget, setTimelineTarget] = useState<TripMember | null>(null);
@@ -209,7 +213,7 @@ export function MembersTab({
                     </div>
 
                     <p className="text-xs text-[var(--fg-muted)] mt-1 font-mono-num">
-                      Joined: {m.joined_date} ({new Date(m.joined_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })})
+                      Joined: {m.joined_date} ({formatUtcTime(m.joined_at)})
                       {m.left_date ? ` · Left: ${m.left_date}` : ''}
                     </p>
                   </div>

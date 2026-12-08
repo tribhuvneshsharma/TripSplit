@@ -10,7 +10,7 @@ import {
   computeTripAnalytics,
   evaluateMemberEligibility,
 } from '../split-engine';
-import { addDaysLocalIso } from '../date-utils';
+import { addDaysLocalIso, formatUtcDateTime, formatUtcTime } from '../date-utils';
 import { simplifyDebts } from '../settlement';
 import type { Expense, ExpenseSplit, Trip, TripMember } from '../types';
 
@@ -366,7 +366,9 @@ describe('End-to-End Rajasthan Trip Scenario (Section 9)', () => {
     expect(day1?.events).toEqual([]);
   });
 
-  it('adds calendar days cleanly without UTC drift', () => {
+  it('adds calendar days cleanly and formats UTC timestamps deterministically', () => {
     expect(addDaysLocalIso('2026-12-29', 5)).toBe('2027-01-03');
+    expect(formatUtcTime('2026-12-08T10:30:00Z')).toBe('10:30 UTC');
+    expect(formatUtcDateTime('2026-12-10T18:05:00Z')).toBe('2026-12-10 18:05 UTC');
   });
 });
