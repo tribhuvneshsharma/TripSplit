@@ -9,3 +9,13 @@ export function todayLocalIso(): string {
     day: '2-digit',
   }).format(new Date());
 }
+
+/**
+ * Adds whole calendar days to a YYYY-MM-DD string without local DST/UTC drift.
+ */
+export function addDaysLocalIso(baseIso: string, days: number): string {
+  const [y, m, d] = baseIso.split('-').map(Number);
+  if (!y || !m || !d) return baseIso;
+  const dt = new Date(Date.UTC(y, m - 1, d + days));
+  return dt.toISOString().slice(0, 10);
+}

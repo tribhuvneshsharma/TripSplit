@@ -377,7 +377,7 @@ export function RoutePlannerTab({
                     <div className="flex items-center justify-between gap-2 text-xs">
                       <span className="font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5" />
-                        AI Stop Concierge ({stop.ai_guide.source === 'gemini' ? 'Gemini 4 Hydrogen' : 'Smart Travel Guide'})
+                        AI Stop Concierge ({stop.ai_guide.source === 'gemini' ? 'Gemini AI' : 'Smart Travel Guide'})
                       </span>
                       <span className="text-[var(--fg-muted)]">{stop.ai_guide.bestTimeToVisit}</span>
                     </div>

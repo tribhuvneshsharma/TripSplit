@@ -10,6 +10,7 @@ import {
   computeTripAnalytics,
   evaluateMemberEligibility,
 } from '../split-engine';
+import { addDaysLocalIso } from '../date-utils';
 import { simplifyDebts } from '../settlement';
 import type { Expense, ExpenseSplit, Trip, TripMember } from '../types';
 
@@ -358,5 +359,14 @@ describe('End-to-End Rajasthan Trip Scenario (Section 9)', () => {
       expect.objectContaining({ fromMemberId: 'riya', toMemberId: 'aman', amountMinor: 170000 }),
       expect.objectContaining({ fromMemberId: 'neha', toMemberId: 'aman', amountMinor: 30000 }),
     ]);
+    // Mid-trip join milestone appears on Day 4 only
+    const day4 = analytics.dailyTrend.find((d) => d.date === '2026-12-08');
+    const day1 = analytics.dailyTrend.find((d) => d.date === '2026-12-05');
+    expect(day4?.events).toContain('Neha joined');
+    expect(day1?.events).toEqual([]);
+  });
+
+  it('adds calendar days cleanly without UTC drift', () => {
+    expect(addDaysLocalIso('2026-12-29', 5)).toBe('2027-01-03');
   });
 });

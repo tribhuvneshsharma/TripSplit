@@ -462,7 +462,7 @@ export function computeTripAnalytics(
     const dayNumber = delta >= 0 ? delta + 1 : null;
     const events: string[] = [];
     for (const m of members) {
-      if (m.joined_date === date && m.joined_date > trip.start_date && m.role !== 'admin') {
+      if (m.joined_date === date && m.joined_date > trip.start_date) {
         events.push(`${m.name} joined`);
       }
       if (m.left_date === date) {

@@ -151,9 +151,11 @@ export function ExpenseModal({
   const hasExplicitTime = Boolean(expenseTime);
   const expenseAtIso = hasExplicitTime
     ? `${expenseDate}T${expenseTime}:00Z`
-    : editingExpense
+    : editingExpense && expenseDate === editingExpense.expense_date
       ? editingExpense.expense_at
-      : new Date().toISOString();
+      : editingExpense || expenseDate !== todayIso
+        ? `${expenseDate}T12:00:00Z`
+        : new Date().toISOString();
 
   const eligibilityById = useMemo(() => {
     const map = new Map<string, ReturnType<typeof evaluateMemberEligibility>>();
@@ -168,7 +170,11 @@ export function ExpenseModal({
     setExpenseDate(nextDate);
     setExpenseTime(nextTime);
     if (!editingExpense) {
-      const nextIso = nextTime ? `${nextDate}T${nextTime}:00Z` : new Date().toISOString();
+      const nextIso = nextTime
+        ? `${nextDate}T${nextTime}:00Z`
+        : nextDate === todayIso
+          ? new Date().toISOString()
+          : `${nextDate}T12:00:00Z`;
       const autoEligible = members
         .filter((m) => evaluateMemberEligibility(m, nextDate, nextIso, Boolean(nextTime)).eligible)
         .map((m) => m.id);

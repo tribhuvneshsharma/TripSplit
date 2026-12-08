@@ -17,7 +17,7 @@ import {
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { SUPPORTED_CURRENCIES } from '@/lib/tripsplit/currency';
-import { todayLocalIso } from '@/lib/tripsplit/date-utils';
+import { addDaysLocalIso, todayLocalIso } from '@/lib/tripsplit/date-utils';
 import type { TravelMode } from '@/lib/tripsplit/types';
 import { ModalDialog } from './ModalDialog';
 import { ThemeToggle } from './ThemeToggle';
@@ -34,7 +34,7 @@ export function LandingClient() {
 
   // Create Trip Form
   const today = todayLocalIso();
-  const nextWeek = new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10);
+  const nextWeek = addDaysLocalIso(today, 5);
   const [tripName, setTripName] = useState('');
   const [adminName, setAdminName] = useState('');
   const [origin, setOrigin] = useState('');
@@ -82,6 +82,12 @@ export function LandingClient() {
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Could not join trip');
         localStorage.setItem(`tripsplit-member-${data.trip.id}`, data.member.id);
+      } else {
+        const check = await fetch(`/api/trips/${encodeURIComponent(cleanCode)}`);
+        if (!check.ok) {
+          const errData = await check.json().catch(() => ({}));
+          throw new Error(errData.error || `Trip "${cleanCode}" not found`);
+        }
       }
       router.push(`/t/${encodeURIComponent(cleanCode)}`);
     } catch (err) {

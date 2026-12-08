@@ -70,7 +70,9 @@ export async function PATCH(
     const hasExplicitTime = Boolean(body.expenseTime);
     const expenseAtIso = hasExplicitTime
       ? `${body.expenseDate}T${body.expenseTime}:00Z`
-      : existingExp.expense_at;
+      : body.expenseDate === existingExp.expense_date
+        ? existingExp.expense_at
+        : `${body.expenseDate}T12:00:00Z`;
 
     const validatedSplits = buildAndValidateSplits({
       amountMinor,

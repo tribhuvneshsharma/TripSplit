@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import * as z from 'zod';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { handleRouteError, jsonError } from '@/lib/tripsplit/api-helpers';
+import { todayLocalIso } from '@/lib/tripsplit/date-utils';
 import { convertMinorDeterministic, parseMajorToMinor } from '@/lib/tripsplit/currency';
 import { buildAndValidateSplits } from '@/lib/tripsplit/split-engine';
 import { getTripSnapshotByCode, mapRpcError } from '@/lib/tripsplit/trip-service';
@@ -62,7 +63,9 @@ export async function POST(
     const hasExplicitTime = Boolean(body.expenseTime);
     const expenseAtIso = hasExplicitTime
       ? `${body.expenseDate}T${body.expenseTime}:00Z`
-      : new Date().toISOString();
+      : body.expenseDate === todayLocalIso()
+        ? new Date().toISOString()
+        : `${body.expenseDate}T12:00:00Z`;
 
     const validatedSplits = buildAndValidateSplits({
       amountMinor,
